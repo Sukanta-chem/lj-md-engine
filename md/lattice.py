@@ -33,3 +33,29 @@ def build_fcc(natom, density):
     positions = np.array(positions)
 
     return positions, lbox
+
+def build_fcc_from_lbox(natom, lbox):
+    #Build FCC lattice given box length.
+    ncell = int(round((natom / 4) ** (1/3)))
+    if 4 * ncell**3 != natom:
+        raise ValueError("natom must be 4*n^3 for FCC")
+
+    a = lbox / ncell
+
+    positions = []
+
+    basis = np.array([
+        [0, 0, 0],
+        [0, 0.5, 0.5],
+        [0.5, 0, 0.5],
+        [0.5, 0.5, 0]
+    ])
+
+    for i in range(ncell):
+        for j in range(ncell):
+            for k in range(ncell):
+                cell_origin = np.array([i, j, k]) * a
+                for b in basis:
+                    positions.append(cell_origin + b * a)
+
+    return np.array(positions)
