@@ -75,10 +75,12 @@ for step in range(nequil):
         velocities, T_current, T_target, dt, tau
     )
 
+    '''
     if step % 500 == 0:
         kinetic = 0.5 * np.sum(velocities**2)
         total = kinetic + potential
         print("Equil", step, total, T_current)
+    '''
 
 print("Switching to NVE production...")
 open("traj.xyz", "w").close()
@@ -103,9 +105,10 @@ for step in range(nprod):
     time_reduced = step * dt
     time_real = time_to_real(time_reduced, tau_fs)
     time_list.append(time_real)
+    '''
     if step % 500 == 0:
         print("Prod", step, total, T_current)
-
+    '''
     if step % 100 == 0:
         positions_real = length_to_real(positions, sigma)
         write_xyz("traj.xyz", positions_real, lbox_real, step)
