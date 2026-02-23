@@ -1,3 +1,14 @@
+def read_input(filename):
+    params = {}
+    with open(filename, "r") as f:
+        for line in f:
+            if not line.strip() or line.startswith("#"):
+                continue
+            key, value = line.split()
+            params[key] = float(value)
+    return params
+
+
 def write_xyz(filename, positions, lbox, step):
     natom = len(positions)
 
