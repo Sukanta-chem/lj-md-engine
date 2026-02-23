@@ -1,5 +1,5 @@
-nstep      20000
-nequil     10000
+nstep      8000
+nequil     4000
 dt         1.0
 nstore     100
 nsave      500
