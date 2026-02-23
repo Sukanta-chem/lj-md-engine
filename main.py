@@ -6,24 +6,42 @@ from md.thermostat import compute_temperature, berendsen_thermostat
 from md.io import write_xyz
 from md.io import read_input
 from md.lattice import build_fcc_from_lbox
+from md.units import (
+    compute_time_unit,
+    length_to_reduced,
+    temperature_to_reduced,
+    time_to_reduced,
+)
 
 params = read_input("input.in")
-
 nstep   = int(params["nstep"])
 nequil  = int(params["nequil"])
-dt      = params["dt"]
 nstore  = int(params["nstore"])
 nsave   = int(params["nsave"])
-
+nprod   = nstep - nequil
 natom   = int(params["natom"])
-lbox    = params["lbox"]
-rc      = params["cutoff"]
+sigma   = params["sigma"]      # Å
+epsilon = params["epsilon"]    # kJ/mol
+mass    = params["mass"]       # amu
 
-T_start = params["T_start"]
-T_target= params["T_end"]
-tau     = params["tau"]
+lbox_real = params["lbox"]     # Å
+rc_real   = params["cutoff"]   # Å
+dt_real   = params["dt"]       # fs
 
-nprod = nstep - nequil
+T_start_real  = params["T_start"]  # K
+T_target_real = params["T_end"]    # K
+tau_real      = params["tau"]      # fs
+# Convert to reduced units
+tau_fs = compute_time_unit(sigma, epsilon, mass)
+
+lbox = length_to_reduced(lbox_real, sigma)
+rc   = length_to_reduced(rc_real, sigma)
+
+dt   = time_to_reduced(dt_real, tau_fs)
+tau  = time_to_reduced(tau_real, tau_fs)
+
+T_start  = temperature_to_reduced(T_start_real, epsilon)
+T_target = temperature_to_reduced(T_target_real, epsilon)
 
 # Initialize system
 positions = build_fcc_from_lbox(natom, lbox)
@@ -80,3 +98,4 @@ for step in range(nprod):
     if step % 100 == 0:
         write_xyz("traj.xyz", positions, lbox, step)
 np.savetxt("energy.dat", np.column_stack((energy_list, temp_list)))
+
