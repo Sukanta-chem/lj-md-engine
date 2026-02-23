@@ -109,8 +109,10 @@ for step in range(nprod):
     if step % 100 == 0:
         positions_real = length_to_real(positions, sigma)
         write_xyz("traj.xyz", positions_real, lbox_real, step)
+
 np.savetxt(
     "energy.dat",
     np.column_stack((time_list, energy_list, temp_list)),
-    header="time(fs) energy(kJ/mol) temperature(K)"
+    header="time(fs)  energy(kJ/mol)  temperature(K)",
+    fmt="%.3f  %.4f  %.3f"
 )
