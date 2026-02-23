@@ -86,6 +86,7 @@ open("traj.xyz", "w").close()
 # NVE Production
 energy_list = []
 temp_list = []
+time_list = []
 for step in range(nprod):
 
     positions, velocities, forces, potential = velocity_verlet(
