@@ -24,3 +24,18 @@ def temperature_to_reduced(T, epsilon):
 
 def time_to_reduced(dt_fs, tau_fs):
     return dt_fs / tau_fs
+
+def length_to_real(r_reduced, sigma):
+    return r_reduced * sigma
+
+
+def temperature_to_real(T_reduced, epsilon):
+    return (epsilon / kB) * T_reduced
+
+
+def energy_to_real(E_reduced, epsilon):
+    return E_reduced * epsilon
+
+
+def time_to_real(t_reduced, tau_fs):
+    return t_reduced * tau_fs
