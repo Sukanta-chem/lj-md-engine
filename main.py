@@ -12,6 +12,12 @@ from md.units import (
     temperature_to_reduced,
     time_to_reduced,
 )
+from md.units import (
+    length_to_real,
+    temperature_to_real,
+    energy_to_real,
+    time_to_real,
+)
 
 params = read_input("input.in")
 nstep   = int(params["nstep"])
@@ -88,14 +94,22 @@ for step in range(nprod):
 
     kinetic = 0.5 * np.sum(velocities**2)
     total = kinetic + potential
-    energy_list.append(total)
-    temp_list.append(T_current)
+    total_real = energy_to_real(total, epsilon)
+    T_real = temperature_to_real(T_current, epsilon)
+    energy_list.append(total_real)
+    temp_list.append(T_real)
     T_current = compute_temperature(velocities)
-
+    time_reduced = step * dt
+    time_real = time_to_real(time_reduced, tau_fs)
+    time_list.append(time_real)
     if step % 500 == 0:
         print("Prod", step, total, T_current)
 
     if step % 100 == 0:
-        write_xyz("traj.xyz", positions, lbox, step)
-np.savetxt("energy.dat", np.column_stack((energy_list, temp_list)))
-
+        positions_real = length_to_real(positions, sigma)
+        write_xyz("traj.xyz", positions_real, lbox_real, step)
+np.savetxt(
+    "energy.dat",
+    np.column_stack((time_list, energy_list, temp_list)),
+    header="time(fs) energy(kJ/mol) temperature(K)"
+)
