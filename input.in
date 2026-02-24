@@ -1,17 +1,17 @@
-nstep      8000
-nequil     4000
+nstep      40000
+nequil     20000
 dt         1.0
 nstore     100
 nsave      500
 
 natom      256
-lbox       22.9
-cutoff     8.5
+lbox       23.0
+cutoff     8.0
 
 sigma      3.4
-epsilon    0.997
+epsilon    1.0
 mass       39.95
 
-T_start    10.0
-T_end      120.0
-tau        100.0
+T_start    5.0
+T_end      150.0
+tau        200.0
