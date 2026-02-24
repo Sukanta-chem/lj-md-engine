@@ -52,7 +52,7 @@ T_target = temperature_to_reduced(T_target_real, epsilon)
 
 # Initialize system
 positions = build_fcc_from_lbox(natom, lbox)
-velocities = np.random.randn(natom, 3)
+velocities = np.random.normal(0.0, np.sqrt(T_start), size=(natom,3))
 velocities -= np.mean(velocities, axis=0)
 
 # scale velocities to T_start
@@ -61,7 +61,6 @@ velocities *= np.sqrt(T_start / T_init)
 
 forces, potential = compute_forces(positions, lbox, rc)
 
-print("Starting heating phase...")
 time_current = 0.0
 
 energy_list = []
@@ -74,11 +73,10 @@ open("traj.xyz", "w").close()
 for step in range(nstep):
 
     #Integrate one step
-    positions, velocities, forces = velocity_verlet_step(...)
+    positions, velocities, forces, potential = velocity_verlet(positions, velocities, forces, lbox, dt, rc, compute_forces)
 
     #Compute energies
     kinetic = 0.5 * np.sum(velocities**2)
-    potential = compute_potential(...)
     total = kinetic + potential
 
     T_current = (2.0 / (3.0 * natom)) * kinetic
