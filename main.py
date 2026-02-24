@@ -37,6 +37,7 @@ dt_real   = params["dt"]       # fs
 T_start_real  = params["T_start"]  # K
 T_target_real = params["T_end"]    # K
 tau_real      = params["tau"]      # fs
+
 # Convert to reduced units
 tau_fs = compute_time_unit(sigma, epsilon, mass)
 
@@ -61,63 +62,58 @@ velocities *= np.sqrt(T_start / T_init)
 forces, potential = compute_forces(positions, lbox, rc)
 
 print("Starting heating phase...")
+time_current = 0.0
 
-# Heating phase
-for step in range(nequil):
-
-    positions, velocities, forces, potential = velocity_verlet(
-        positions, velocities, forces, lbox, dt, rc, compute_forces
-    )
-
-    T_current = compute_temperature(velocities)
-
-    velocities = berendsen_thermostat(
-        velocities, T_current, T_target, dt, tau
-    )
-
-    '''
-    if step % 500 == 0:
-        kinetic = 0.5 * np.sum(velocities**2)
-        total = kinetic + potential
-        print("Equil", step, total, T_current)
-    '''
-
-print("Switching to NVE production...")
-open("traj.xyz", "w").close()
-
-# NVE Production
 energy_list = []
-temp_list = []
-time_list = []
 ke_list = []
 pe_list = []
-for step in range(nprod):
+temp_list = []
+time_list = []
+open("traj.xyz", "w").close()
 
-    positions, velocities, forces, potential = velocity_verlet(
-        positions, velocities, forces, lbox, dt, rc, compute_forces
-    )
+for step in range(nstep):
 
+    #Integrate one step
+    positions, velocities, forces = velocity_verlet_step(...)
+
+    #Compute energies
     kinetic = 0.5 * np.sum(velocities**2)
+    potential = compute_potential(...)
     total = kinetic + potential
+
+    T_current = (2.0 / (3.0 * natom)) * kinetic
+
+    #Apply thermostat ONLY during heating
+    if step < nequil:
+        velocities = berendsen_thermostat(
+            velocities,
+            T_current,
+            T_target,
+            tau,
+            dt
+        )
+
+
     kinetic_real = energy_to_real(kinetic, epsilon)
     potential_real = energy_to_real(potential, epsilon)
     total_real = energy_to_real(total, epsilon)
     T_real = temperature_to_real(T_current, epsilon)
+    time_real = time_to_real(time_current, tau_fs)
+    #Write energies in dat file
     energy_list.append(total_real)
     ke_list.append(kinetic_real)
     pe_list.append(potential_real)
     temp_list.append(T_real)
-    T_current = compute_temperature(velocities)
-    time_reduced = step * dt
-    time_real = time_to_real(time_reduced, tau_fs)
     time_list.append(time_real)
-    '''
-    if step % 500 == 0:
-        print("Prod", step, total, T_current)
-    '''
-    if step % 100 == 0:
+
+    #Write trajectory
+    if step % nstore == 0:
         positions_real = length_to_real(positions, sigma)
         write_xyz("traj.xyz", positions_real, lbox_real, step)
+
+    #Advance time
+    time_current += dt
+
 
 np.savetxt(
     "energy.dat",
