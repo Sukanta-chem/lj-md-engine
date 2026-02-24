@@ -1,33 +1,36 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Load data (skip header line)
 data = np.loadtxt("energy.dat", comments="#")
-time = data[:, 0]
-energy = data[:, 1]
-temperature = data[:, 2]
 
-#Energy Plot 
+time = data[:, 0]
+total = data[:, 1]
+kinetic = data[:, 2]
+potential = data[:, 3]
+temperature = data[:, 4]
+
+#Energy Components
 plt.figure()
-plt.plot(time, energy)
+plt.plot(time, total, label="Total Energy")
+plt.plot(time, kinetic, label="Kinetic Energy")
+plt.plot(time, potential, label="Potential Energy")
 plt.xlabel("Time (fs)")
-plt.ylabel("Total Energy (kJ/mol)")
-plt.title("NVE Energy Conservation")
+plt.ylabel("Energy (kJ/mol)")
+plt.legend()
 plt.tight_layout()
-plt.savefig("energy.png")
+plt.savefig("energy_components.png")
 plt.show()
 
-#Temperature Plot
+#Temperature
 plt.figure()
 plt.plot(time, temperature)
 plt.xlabel("Time (fs)")
 plt.ylabel("Temperature (K)")
-plt.title("NVE Temperature Fluctuation")
 plt.tight_layout()
 plt.savefig("temperature.png")
 plt.show()
 
-#Diagnostics 
-print("Mean energy (kJ/mol):", np.mean(energy))
-print("Energy std dev (kJ/mol):", np.std(energy))
-print("Relative fluctuation:", np.std(energy) / abs(np.mean(energy)))
+#Diagnostics
+print("Mean total energy:", np.mean(total))
+print("Std total energy:", np.std(total))
+print("Relative fluctuation:", np.std(total)/abs(np.mean(total)))

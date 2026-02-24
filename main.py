@@ -89,6 +89,8 @@ open("traj.xyz", "w").close()
 energy_list = []
 temp_list = []
 time_list = []
+ke_list = []
+pe_list = []
 for step in range(nprod):
 
     positions, velocities, forces, potential = velocity_verlet(
@@ -97,9 +99,13 @@ for step in range(nprod):
 
     kinetic = 0.5 * np.sum(velocities**2)
     total = kinetic + potential
+    kinetic_real = energy_to_real(kinetic, epsilon)
+    potential_real = energy_to_real(potential, epsilon)
     total_real = energy_to_real(total, epsilon)
     T_real = temperature_to_real(T_current, epsilon)
     energy_list.append(total_real)
+    ke_list.append(kinetic_real)
+    pe_list.append(potential_real)
     temp_list.append(T_real)
     T_current = compute_temperature(velocities)
     time_reduced = step * dt
@@ -115,7 +121,7 @@ for step in range(nprod):
 
 np.savetxt(
     "energy.dat",
-    np.column_stack((time_list, energy_list, temp_list)),
-    header="time(fs)  energy(kJ/mol)  temperature(K)",
-    fmt="%.3f  %.4f  %.3f"
+    np.column_stack((time_list, energy_list, ke_list, pe_list, temp_list)),
+    header="time(fs)  total_E(kJ/mol)  kinetic_E(kJ/mol)  potential_E(kJ/mol)  temperature(K)",
+    fmt="%.3f  %.5f  %.5f  %.5f  %.3f"
 )
