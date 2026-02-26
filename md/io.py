@@ -5,9 +5,18 @@ def read_input(filename):
             if not line.strip() or line.startswith("#"):
                 continue
             key, value = line.split()
-            params[key] = float(value)
+            try:
+                params[key] = int(value)
+                continue
+            except ValueError:
+                pass
+            try:
+                params[key] = float(value)
+                continue
+            except ValueError:
+                pass
+            params[key] = value
     return params
-
 
 def write_xyz(filename, positions, lbox, step):
     natom = len(positions)
