@@ -1,98 +1,120 @@
-# Lennard–Jones Molecular Dynamics Engine (Argon)
+# Real-Unit Lennard–Jones Molecular Dynamics Engine
 
-A clean, academically structured Molecular Dynamics (MD) engine written entirely from scratch in Python.
-
-This project simulates Argon atoms interacting via the Lennard–Jones (LJ) potential using real physical units (Å, fs, kJ/mol, K), while internally operating in reduced LJ units for numerical stability and correctness.
+A molecular dynamics (MD) engine implemented from first principles in Python for Lennard–Jones systems using real Argon parameters.  
+The project emphasizes numerical stability, physical correctness, and clean modular architecture.
 
 ---
 
-## Features
+## Overview
 
-- 3D FCC lattice initialization
-- Periodic Boundary Conditions (PBC)
-- Minimum Image Convention (MIC)
-- Lennard–Jones potential with shifted cutoff
-- Velocity Verlet integrator
-- Berendsen thermostat for equilibration
-- NVE production validation
-- Real-unit input and output
-- Energy conservation verification
+This engine implements classical molecular dynamics for particles interacting via the Lennard–Jones potential with:
+
+- Explicit real-unit handling (Argon: σ = 3.4 Å, ε ≈ 1 kJ/mol, m = 39.95 amu)
+- Internal reduced-unit formulation for numerical robustness
+- Periodic boundary conditions with minimum image convention
+- Shifted potential cutoff
+- Symplectic Velocity Verlet integrator
+- Berendsen thermostat (equilibration only)
+- Restart capability with phase inference
+- Continuous energy and trajectory output
+
+The implementation prioritizes transparency and correctness over performance optimization.
 
 ---
 
 ## Physical Model
 
-### Lennard–Jones Potential
+The pair interaction is defined by the Lennard–Jones potential:
 
-U(r) = 4ε[(σ/r)^12 − (σ/r)^6]
+U(r) = 4ε [ (σ/r)^12 − (σ/r)^6 ]
 
-A shifted potential is applied at the cutoff radius to ensure continuity of the potential energy.
+Time evolution is performed using the Velocity Verlet scheme, ensuring time reversibility and bounded energy fluctuations in the NVE ensemble.
 
-### Integration Algorithm
-
-Velocity Verlet scheme:
-
-v(t + dt/2) = v(t) + (dt/2) F(t)  
-r(t + dt)   = r(t) + dt v(t + dt/2)  
-v(t + dt)   = v(t + dt/2) + (dt/2) F(t + dt)
-
----
-
-## Units
-
-Input units:
-- Length: Å
-- Energy: kJ/mol
-- Mass: amu
-- Time: fs
-- Temperature: K
-
-Internally converted to reduced Lennard–Jones units.
-
-Output files:
-- energy.dat → time (fs), total energy (kJ/mol), temperature (K)
-- traj.xyz   → atomic coordinates in Å
+Temperature equilibration is achieved using a Berendsen thermostat during equilibration only.  
+Production simulations are performed in the microcanonical (NVE) ensemble.
 
 ---
 
 ## Validation
 
-The implementation was validated by:
+The implementation has been validated through:
 
-- Newton’s third law verification (ΣF ≈ 0)
-- Stable NVE energy conservation
-- Relative energy fluctuation ~ 10⁻⁶
-- Melting of FCC Argon near 120 K
+- Explicit enforcement of Newton’s third law (force symmetry)
+- Stable NVE total energy conservation
+- Relative total energy fluctuations of order 10⁻⁶ over long NVE trajectories
+- Controlled heating from 5 K to 150 K
+- Observation of structural melting during temperature ramp
 
----
-
-## How to Run
-
-Create virtual environment:
-
-    python3 -m venv venv
-    source venv/bin/activate
-    pip install numpy matplotlib
-
-Run simulation:
-
-    python main.py
-
-Generate plots:
-
-    python plot_energy.py
+Energy conservation confirms integrator correctness, while melting behavior demonstrates physically meaningful dynamics.
 
 ---
 
-## Reproducibility
+## Example Results
 
-All output files (energy.dat, traj.xyz, plots) are generated at runtime and are not stored in the repository.
+### NVE Energy Conservation
+
+![Energy Conservation](docs/energy_components.png)
+
+### Temperature Evolution During Heating
+
+![Temperature Evolution](docs/temperature.png)
+
+### Structural Melting Dynamics
+
+![Melting Animation](docs/melting.gif)
+
+---
+
+## Repository Structure
+md-lj-engine/
+├── docs/
+│   ├── energy_components.png
+│   └── temperature.png
+├── energy.dat
+├── input.in
+├── main.py
+├── md/
+│   ├── force.py
+│   ├── __init__.py
+│   ├── integrator.py
+│   ├── io.py
+│   ├── lattice.py
+│   ├── restart.py
+│   ├── thermostat.py
+│   └── units.py
+├── plot_energy.py
+├── restart.dat
+└── traj.xyz
+
+---
+
+## Technical Documentation
+
+A detailed technical report describing the theoretical formulation, numerical methods, and validation procedures is available here:
+
+📄 **[Download Technical Report (PDF)](docs/lj_md_report.pdf)**
+
+---
+
+## Design Philosophy
+
+This project was developed to ensure:
+
+- Full algorithmic transparency  
+- Explicit unit consistency  
+- Reproducibility of results  
+- Clean modular software design  
+
+The codebase is intended as a reliable foundation for further extensions such as:
+
+- Radial distribution functions (RDF)
+- Virial pressure calculation
+- Neighbor-list acceleration
+- Alternative thermostats (e.g., Nosé–Hoover)
 
 ---
 
 ## Author
 
 Sukanta Halder  
-M.Sc. Chemistry Student,
-IIT Kharagpur
-
+Indian Institute of Technology Kharagpur
