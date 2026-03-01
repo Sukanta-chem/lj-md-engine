@@ -64,36 +64,92 @@ Energy conservation confirms integrator correctness, while melting behavior demo
 ![Melting Animation](docs/melting.gif)
 
 ---
-
 ## Repository Structure
+
+```
 md-lj-engine/
 ├── docs/
-│   ├── energy_components.png
-│   └── temperature.png
+│   ├── energy_components.png
+│   ├── temperature.png
+│   ├── melting.gif
+│   └── lj_md_report.pdf
 ├── energy.dat
 ├── input.in
 ├── main.py
 ├── md/
-│   ├── force.py
-│   ├── __init__.py
-│   ├── integrator.py
-│   ├── io.py
-│   ├── lattice.py
-│   ├── restart.py
-│   ├── thermostat.py
-│   └── units.py
+│   ├── force.py
+│   ├── integrator.py
+│   ├── io.py
+│   ├── lattice.py
+│   ├── restart.py
+│   ├── thermostat.py
+│   └── units.py
 ├── plot_energy.py
 ├── restart.dat
 └── traj.xyz
+```
 
 ---
-
 ## Technical Documentation
 
 A detailed technical report describing the theoretical formulation, numerical methods, and validation procedures is available here:
 
 📄 **[Download Technical Report (PDF)](docs/lj_md_report.pdf)**
 
+---
+## Running the Simulation
+
+### Requirements
+
+- Python 3.9 or higher
+- NumPy
+- Matplotlib (for plotting utilities)
+
+Install dependencies:
+
+```bash
+pip install numpy matplotlib
+```
+
+---
+
+### Running a Simulation
+
+Execute the main driver script with an input file:
+
+```bash
+python main.py 
+```
+
+This will generate:
+
+- `energy.dat` — kinetic, potential, and total energy output  
+- `traj.xyz` — trajectory file (XYZ format)  
+- `restart.dat` — restart file for continuing simulations  
+
+---
+
+### Restarting a Simulation
+
+If a `restart.dat` file is present, the simulation can continue from the saved state:
+
+```bash
+python main.py 
+```
+
+The engine automatically detects the restart file and resumes without loss of continuity.
+
+---
+
+### Plotting Energy
+
+To visualize energy conservation:
+
+```bash
+python plot_energy.py
+```
+
+This generates energy plots from `energy.dat`, allowing verification of NVE stability and thermostat behavior.
 ---
 
 ## Design Philosophy
