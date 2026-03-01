@@ -3,5 +3,5 @@ __pycache__/
 *.pyc
 *.dat
 *.xyz
-*.png
+#*.png
 *.log
